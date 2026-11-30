@@ -6,10 +6,11 @@
 
     <title></title>
     <link rel="stylesheet" href="dist/reveal.css" />
-    <link rel="stylesheet" href="dist/theme/white.css" id="theme" />
-    <link rel="stylesheet" href="plugin/highlight/zenburn.css" />
+    <link rel="stylesheet" href="css/robot-lung.css" id="theme" />
+    <link rel="stylesheet" href="plugin/highlight/monokai.css" />
 	<link rel="stylesheet" href="css/layout.css" />
 	<link rel="stylesheet" href="plugin/customcontrols/style.css">
+	<link rel="stylesheet" href="plugin/chalkboard/style.css">
 
 
 
@@ -87,16 +88,48 @@
       <div class="slides"><section  data-markdown><script type="text/template"><!-- .slide: class="drop" -->
 <div class="" style="position: absolute; left: 0px; top: 0px; height: 700px; width: 960px; min-height: 700px; display: flex; flex-direction: column; align-items: center; justify-content: center" absolute="true">
 
+<style>
+  .reveal::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    border: 30px solid #FF4081;
+    box-sizing: border-box;
+    pointer-events: none;
+    z-index: 105;
+  }
+
+  @media (max-width: 840px) {
+    .reveal::after {
+      border-width: 15px;
+    }
+  }
+  .reveal .slides section img {
+    max-width: 100%;
+    max-height: 350px;
+    width: auto;
+    height: auto;
+    margin: 5px 0;
+  }
+
+  .reveal .slides section p {
+    margin: 8px 0;
+  }
+  </style>
+
+
+
 ### Безопасная разработка программного обеспечения
 Занятие 10. Фаззинг 5. 
 
-24.11.2025
+30.11.2026
 </div></script></section><section  data-markdown><script type="text/template"><!-- .slide: class="drop" -->
 <div class="" style="position: absolute; left: 0px; top: 0px; height: 700px; width: 960px; min-height: 700px; display: flex; flex-direction: column; align-items: center; justify-content: center" absolute="true">
 
 Организационные вопросы
-- Мягкий дедлайн по всем заданиям: 01.12.2025
-- Жесткий дедлайн по всем заданиям: 08.12.2025
+- Мягкий дедлайн по всем заданиям: 14.12.2026
+- Жесткий дедлайн по всем заданиям - занятие 21.12.2026
+- После занятия 21.12.2026 асинхронных проверок больше не будет
 </div></script></section><section  data-markdown><script type="text/template"><!-- .slide: class="drop" -->
 <div class="" style="position: absolute; left: 0px; top: 0px; height: 700px; width: 960px; min-height: 700px; display: flex; flex-direction: column; align-items: center; justify-content: center" absolute="true">
 
@@ -250,15 +283,77 @@ clang++ -fsanitize=undefined -g ub.cpp -o ub
 - https://github.com/google/sanitizers
 - [CppCon 2014: Kostya Serebryany "Sanitize your C++ code"](https://www.youtube.com/watch?v=V2_80g0eOMc&ab_channel=CppCon)
 - [CppCon 2015: Kostya Serebryany “Beyond Sanitizers...”](https://www.youtube.com/watch?v=qTkYDA0En6U&ab_channel=CppCon)
-</div></script></section><section  data-markdown><script type="text/template"><!-- .slide: class="drop" -->
+</div></script></section><section ><section data-markdown><script type="text/template"><!-- .slide: class="drop" -->
 <div class="" style="position: absolute; left: 0px; top: 0px; height: 700px; width: 960px; min-height: 700px; display: flex; flex-direction: column; align-items: center; justify-content: center" absolute="true">
 
 [Санитайзеры в AFL++](https://github.com/AFLplusplus/AFLplusplus/blob/stable/docs/fuzzing_in_depth.md#c-selecting-sanitizers)
-</div></script></section><section  data-markdown><script type="text/template"><!-- .slide: class="drop" -->
+</div></script></section><section data-markdown><script type="text/template"><!-- .slide: class="drop" -->
+<div class="" style="position: absolute; left: 0px; top: 0px; height: 700px; width: 960px; min-height: 700px; display: flex; flex-direction: column; align-items: center; justify-content: center" absolute="true">
+
+Возьмем обертку для pugixml
+
+```
+#include "src/pugixml.hpp"
+#include <iostream>
+#include <stdio.h>
+#include <stdlib.h>
+#include <unistd.h>
+#include <vector>
+
+__AFL_FUZZ_INIT();
+
+int main() {
+
+    pugi::xml_document doc;
+    __AFL_INIT();
+
+    unsigned char *data = __AFL_FUZZ_TESTCASE_BUF;
+    while (__AFL_LOOP(1000)) {
+        ssize_t size = __AFL_FUZZ_TESTCASE_LEN;
+
+        doc.load_buffer(data, size);
+    }
+    return 0;
+}
+```
+</div></script></section><section data-markdown><script type="text/template"><!-- .slide: class="drop" -->
+<div class="" style="position: absolute; left: 0px; top: 0px; height: 700px; width: 960px; min-height: 700px; display: flex; flex-direction: column; align-items: center; justify-content: center" absolute="true">
+
+Соберем эту обертку с разными санитайзерами
+```
+afl-clang-fast++ wrapper.cpp src/pugixml.cpp -o wrapper-native
+AFL_USE_ASAN=1 afl-clang-fast++ wrapper.cpp src/pugixml.cpp -o wrapper-asan
+AFL_USE_MSAN=1 afl-clang-fast++ wrapper.cpp src/pugixml.cpp -o wrapper-msan
+AFL_USE_UBSAN=1 afl-clang-fast++ wrapper.cpp src/pugixml.cpp -o wrapper-asan
+```
+</div></script></section></section><section ><section data-markdown><script type="text/template"><!-- .slide: class="drop" -->
 <div class="" style="position: absolute; left: 0px; top: 0px; height: 700px; width: 960px; min-height: 700px; display: flex; flex-direction: column; align-items: center; justify-content: center" absolute="true">
 
 [Using multiple cores for fuzzing](https://github.com/AFLplusplus/AFLplusplus/blob/stable/docs/fuzzing_in_depth.md#c-using-multiple-cores)
 <img src="Bins/Images/Pasted image 20241125141957.png" alt="" style="object-fit: scale-down">
+</div></script></section><section data-markdown><script type="text/template"><!-- .slide: class="drop" -->
+<div class="" style="position: absolute; left: 0px; top: 0px; height: 700px; width: 960px; min-height: 700px; display: flex; flex-direction: column; align-items: center; justify-content: center" absolute="true">
+
+```shell
+afl-fuzz -i input/ -o output/ -M master -- ./wrapper-simple
+
+# В другом окне терминала
+afl-fuzz -i input/ -o output/ -S slave-asan -- ./wrapper-asan
+afl-fuzz -i input/ -o output/ -S slave-msan -- ./wrapper-msan
+afl-fuzz -i input/ -o output/ -S slave-ubsan -- ./wrapper-ubsan
+```
+</div></script></section></section><section  data-markdown><script type="text/template"><!-- .slide: class="drop" -->
+<div class="" style="position: absolute; left: 0px; top: 0px; height: 700px; width: 960px; min-height: 700px; display: flex; flex-direction: column; align-items: center; justify-content: center" absolute="true">
+
+[SAND](https://github.com/AFLplusplus/AFLplusplus/blob/stable/docs/SAND.md) - экономим, не запуская отдельные ядра для каждого санитайзера
+
+```shell
+AFL_LLVM_ONLY_FSRV=1 AFL_USE_ASAN=1 AFL_USE_UBSAN=1 afl-clang-fast++ wrapper.cpp src/pugixml.cpp -o wrapper-asanubsan
+
+AFL_LLVM_ONLY_FSRV=1 AFL_USE_MSAN=1 afl-clang-fast++ wrapper.cpp src/pugixml.cpp -o wrapper-msan
+
+afl-fuzz -i input/ -o output/ -w ./wrapper-asanubsan -w ./wrapper-msan -- ./wrapper-simple
+```
 </div></script></section></div>
     </div>
 
@@ -272,7 +367,10 @@ clang++ -fsanitize=undefined -g ub.cpp -o ub
 	<script src="plugin/mermaid/mermaid.js"></script>
 	<script src="plugin/chart/chart.min.js"></script>
 	<script src="plugin/chart/plugin.js"></script>
+	<script src="plugin/menu/menu.js"></script>
 	<script src="plugin/customcontrols/plugin.js"></script>
+	<script src="plugin/chalkboard/plugin.js"></script>
+	<script src="plugin/elapsed-time-bar/elapsed-time-bar.js"></script>
 
     <script>
       function extend() {
@@ -328,6 +426,9 @@ clang++ -fsanitize=undefined -g ub.cpp -o ub
 		  RevealMermaid,
 		  RevealChart,
 		  RevealCustomControls,
+		  RevealMenu,
+		  RevealChalkboard, 
+		  ElapsedTimeBar
         ],
 
 
@@ -350,14 +451,30 @@ clang++ -fsanitize=undefined -g ub.cpp -o ub
 
 		customcontrols: {
 			controls: [
+				{id: 'toggle-overview',
+				title: 'Toggle overview (O)',
+				icon: '<i class="fa fa-th"></i>',
+				action: 'Reveal.toggleOverview();'
+				},
+				{ icon: '<i class="fa fa-pen-square"></i>',
+				title: 'Toggle chalkboard (B)',
+				action: 'RevealChalkboard.toggleChalkboard();'
+				},
+				{ icon: '<i class="fa fa-pen"></i>',
+				title: 'Toggle notes canvas (C)',
+				action: 'RevealChalkboard.toggleNotesCanvas();'
+				},
 			]
 		},
+		menu: {
+			loadIcons: false
+		}
       };
 
       // options from URL query string
       var queryOptions = Reveal().getQueryHash() || {};
 
-      var options = extend(defaultOptions, {"width":960,"height":700,"margin":0.04,"controls":true,"progress":true,"slideNumber":false,"transition":"slide","transitionSpeed":"default"}, queryOptions);
+      var options = extend(defaultOptions, {"width":960,"height":700,"margin":0.04,"controls":true,"progress":true,"slideNumber":true,"transition":"slide","transitionSpeed":"default"}, queryOptions);
     </script>
 
     <script>
