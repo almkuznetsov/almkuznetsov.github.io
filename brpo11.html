@@ -6,10 +6,11 @@
 
     <title></title>
     <link rel="stylesheet" href="dist/reveal.css" />
-    <link rel="stylesheet" href="dist/theme/white.css" id="theme" />
-    <link rel="stylesheet" href="plugin/highlight/zenburn.css" />
+    <link rel="stylesheet" href="css/robot-lung.css" id="theme" />
+    <link rel="stylesheet" href="plugin/highlight/monokai.css" />
 	<link rel="stylesheet" href="css/layout.css" />
 	<link rel="stylesheet" href="plugin/customcontrols/style.css">
+	<link rel="stylesheet" href="plugin/chalkboard/style.css">
 
 
 
@@ -87,10 +88,40 @@
       <div class="slides"><section  data-markdown><script type="text/template"><!-- .slide: class="drop" -->
 <div class="" style="position: absolute; left: 0px; top: 0px; height: 700px; width: 960px; min-height: 700px; display: flex; flex-direction: column; align-items: center; justify-content: center" absolute="true">
 
+<style>
+  .reveal::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    border: 30px solid #FF4081;
+    box-sizing: border-box;
+    pointer-events: none;
+    z-index: 105;
+  }
+
+  @media (max-width: 840px) {
+    .reveal::after {
+      border-width: 15px;
+    }
+  }
+  .reveal .slides section img {
+    max-width: 100%;
+    max-height: 350px;
+    width: auto;
+    height: auto;
+    margin: 5px 0;
+  }
+
+  .reveal .slides section p {
+    margin: 8px 0;
+  }
+  </style>
+
+
 ### Безопасная разработка программного обеспечения
 Занятие 11. Поверхность атаки. 
 
-01.12.2025
+07.12.2026
 </div></script></section><section  data-markdown><script type="text/template"><!-- .slide: class="drop" -->
 <div class="" style="position: absolute; left: 0px; top: 0px; height: 700px; width: 960px; min-height: 700px; display: flex; flex-direction: column; align-items: center; justify-content: center" absolute="true">
 
@@ -343,13 +374,78 @@ func (m *manager) rotateCerts() (bool, error) {
 - простота входных параметров
 - отсутствие внешнего контекста
 - сложность (напр. цикломатическая) кода
-</div></script></section><section  data-markdown><script type="text/template"><!-- .slide: class="drop" -->
+</div></script></section><section ><section data-markdown><script type="text/template"><!-- .slide: class="drop" -->
 <div class="" style="position: absolute; left: 0px; top: 0px; height: 700px; width: 960px; min-height: 700px; display: flex; flex-direction: column; align-items: center; justify-content: center" absolute="true">
 
 Цикломатическая сложность
 - https://github.com/terryyin/lizard
 - https://github.com/sarnold/cyclo
-</div></script></section><section  data-markdown><script type="text/template"><!-- .slide: class="drop" -->
+</div></script></section><section data-markdown><script type="text/template"><!-- .slide: class="drop" -->
+<div class="" style="position: absolute; left: 0px; top: 0px; height: 700px; width: 960px; min-height: 700px; display: flex; flex-direction: column; align-items: center; justify-content: center" absolute="true">
+
+Цикломатическая сложность - число линейно независимых путей в графе управления функции. В простом случае - число точек принятия решений плюс один
+```
+bool both(bool a, bool b)
+{
+    if (a && b)
+        return true;
+
+    return false;
+}
+```
+</div></script></section><section data-markdown><script type="text/template"><!-- .slide: class="drop" -->
+<div class="" style="position: absolute; left: 0px; top: 0px; height: 700px; width: 960px; min-height: 700px; display: flex; flex-direction: column; align-items: center; justify-content: center" absolute="true">
+
+```
+cd pugixml
+apt-get install python3-module-lizard
+lizard -w --sort cyclomatic_complexity src | head -n 10
+```
+</div></script></section></section><section ><section data-markdown><script type="text/template"><!-- .slide: class="drop" -->
+<div class="" style="position: absolute; left: 0px; top: 0px; height: 700px; width: 960px; min-height: 700px; display: flex; flex-direction: column; align-items: center; justify-content: center" absolute="true">
+
+Специфика ПА в регуляторике. [Выписка из Методики ВУ и НДВ от 12.05.2026](https://fstec.ru/dokumenty/vse-dokumenty/spetsialnye-normativnye-dokumenty/metodicheskij-dokument-ot-12-maya-2026-g)
+
+>Поверхность атаки (программного обеспечения) - множество подпрограмм (функций) программного обеспечения, обрабатывающих данные из интерфейсов, непосредственно или косвенно подверженных потенциальному риску атаки.
+>
+>с.7
+</div></script></section><section data-markdown><script type="text/template"><!-- .slide: class="drop" -->
+<div class="" style="position: absolute; left: 0px; top: 0px; height: 700px; width: 960px; min-height: 700px; display: flex; flex-direction: column; align-items: center; justify-content: center" absolute="true">
+
+>Входными данными для анализа поверхности атаки являются декларируемые перечни аппаратных, программных и пользовательских интерфейсов, доступных для атаки потенциальным нарушителям
+>
+>с.7
+</div></script></section><section data-markdown><script type="text/template"><!-- .slide: class="drop" -->
+<div class="" style="position: absolute; left: 0px; top: 0px; height: 700px; width: 960px; min-height: 700px; display: flex; flex-direction: column; align-items: center; justify-content: center" absolute="true">
+
+>Анализ поверхности атаки представляет собой следующие действия:
+>- ...
+>- для каждого [...] интерфейса из [...] перечня определяются модули ОО, в которых реализуется обработка контролируемых потенциальным нарушителем входных данных
+> 
+> с.7
+</div></script></section><section data-markdown><script type="text/template"><!-- .slide: class="drop" -->
+<div class="" style="position: absolute; left: 0px; top: 0px; height: 700px; width: 960px; min-height: 700px; display: flex; flex-direction: column; align-items: center; justify-content: center" absolute="true">
+
+Если взаимодействовать с ресурсом может только суперадмин, и при этом суперадмин не настраиваемый, то это не ПА
+
+п. 3.1, с. 7
+
+Само шифрование не ПА, но то, до чего можно дотянуться после его прохождения - ПА
+
+п. 3.1, с.8
+
+Если есть интерпретатор - то он всегда ПА
+
+п. 3.1 (ПОД.1), усиление, п. 2
+</div></script></section><section data-markdown><script type="text/template"><!-- .slide: class="drop" -->
+<div class="" style="position: absolute; left: 0px; top: 0px; height: 700px; width: 960px; min-height: 700px; display: flex; flex-direction: column; align-items: center; justify-content: center" absolute="true">
+
+Необходим анализ ПА с использованием инструментальных средств
+
+>В ходе испытаний проверяется полнота перечня анализируемых модулей с использованием инструментальных средств определения ПА. При выявлении неполноты ИЛ самостоятельно расширяет состав анализируемых модулей.
+
+п. 3.1 (ПОД.1), усиление, п. 5
+</div></script></section></section><section  data-markdown><script type="text/template"><!-- .slide: class="drop" -->
 <div class="" style="position: absolute; left: 0px; top: 0px; height: 700px; width: 960px; min-height: 700px; display: flex; flex-direction: column; align-items: center; justify-content: center" absolute="true">
 
 Автоматическое определение поверхности атаки
@@ -375,6 +471,15 @@ src: [Natch](https://www.ispras.ru/technologies/natch/)
 </div></script></section><section  data-markdown><script type="text/template"><!-- .slide: class="drop" -->
 <div class="" style="position: absolute; left: 0px; top: 0px; height: 700px; width: 960px; min-height: 700px; display: flex; flex-direction: column; align-items: center; justify-content: center" absolute="true">
 
+Автоматическое определение ПА с помощью strace
+```shell
+cmake -S . -B build-debug -DCMAKE_BUILD_TYPE=Debug
+cmake --build build-debug
+strace -f -y -s 256 -P input/1 -k -e trace=open,openat,read,close -o output/cppcheck.strace ./build-debug/bin/cppcheck input/1
+```
+</div></script></section><section  data-markdown><script type="text/template"><!-- .slide: class="drop" -->
+<div class="" style="position: absolute; left: 0px; top: 0px; height: 700px; width: 960px; min-height: 700px; display: flex; flex-direction: column; align-items: center; justify-content: center" absolute="true">
+
 Принципы минимизации поверхности атаки (1/2)
 - разработка должна предваряться и сопровождаться моделированием
 - принцип разграничения и минимизации прав доступа, в том числе с использованием технологий микросервисов, контейнеризации, виртуализации
@@ -384,13 +489,17 @@ src: [Natch](https://www.ispras.ru/technologies/natch/)
 <div class="" style="position: absolute; left: 0px; top: 0px; height: 700px; width: 960px; min-height: 700px; display: flex; flex-direction: column; align-items: center; justify-content: center" absolute="true">
 
 Принципы минимизации поверхности атаки (2/2)
-- переиспользование доверенных компонентов
+- переиспользование доверенных компонентов (в регуляторике)
 - тестирование и еще раз тестирование
+- rule of two
 </div></script></section><section  data-markdown><script type="text/template"><!-- .slide: class="drop" -->
 <div class="" style="position: absolute; left: 0px; top: 0px; height: 700px; width: 960px; min-height: 700px; display: flex; flex-direction: column; align-items: center; justify-content: center" absolute="true">
 
-https://www.isprasopen.ru/
-<img src="Bins/Images/Презентация БРПО 11 занятие. Поверхность атаки-1764599856791.jpeg" alt="" style="object-fit: scale-down">
+Rule of Two
+
+<img src="Bins/Images/Презентация БРПО 11 занятие. Поверхность атаки-1796630527506.jpeg" alt="" style="object-fit: scale-down">
+
+src: [chromium.googlesource.com](https://chromium.googlesource.com/chromium/src/+/HEAD/docs/security/rule-of-2.md)
 </div></script></section><section  data-markdown><script type="text/template"><!-- .slide: class="drop" -->
 <div class="" style="position: absolute; left: 0px; top: 0px; height: 700px; width: 960px; min-height: 700px; display: flex; flex-direction: column; align-items: center; justify-content: center" absolute="true">
 
@@ -410,7 +519,10 @@ https://www.isprasopen.ru/
 	<script src="plugin/mermaid/mermaid.js"></script>
 	<script src="plugin/chart/chart.min.js"></script>
 	<script src="plugin/chart/plugin.js"></script>
+	<script src="plugin/menu/menu.js"></script>
 	<script src="plugin/customcontrols/plugin.js"></script>
+	<script src="plugin/chalkboard/plugin.js"></script>
+	<script src="plugin/elapsed-time-bar/elapsed-time-bar.js"></script>
 
     <script>
       function extend() {
@@ -466,6 +578,9 @@ https://www.isprasopen.ru/
 		  RevealMermaid,
 		  RevealChart,
 		  RevealCustomControls,
+		  RevealMenu,
+		  RevealChalkboard, 
+		  ElapsedTimeBar
         ],
 
 
@@ -488,14 +603,30 @@ https://www.isprasopen.ru/
 
 		customcontrols: {
 			controls: [
+				{id: 'toggle-overview',
+				title: 'Toggle overview (O)',
+				icon: '<i class="fa fa-th"></i>',
+				action: 'Reveal.toggleOverview();'
+				},
+				{ icon: '<i class="fa fa-pen-square"></i>',
+				title: 'Toggle chalkboard (B)',
+				action: 'RevealChalkboard.toggleChalkboard();'
+				},
+				{ icon: '<i class="fa fa-pen"></i>',
+				title: 'Toggle notes canvas (C)',
+				action: 'RevealChalkboard.toggleNotesCanvas();'
+				},
 			]
 		},
+		menu: {
+			loadIcons: false
+		}
       };
 
       // options from URL query string
       var queryOptions = Reveal().getQueryHash() || {};
 
-      var options = extend(defaultOptions, {"width":960,"height":700,"margin":0.04,"controls":true,"progress":true,"slideNumber":false,"transition":"slide","transitionSpeed":"default"}, queryOptions);
+      var options = extend(defaultOptions, {"width":960,"height":700,"margin":0.04,"controls":true,"progress":true,"slideNumber":true,"transition":"slide","transitionSpeed":"default"}, queryOptions);
     </script>
 
     <script>
